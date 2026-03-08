@@ -1,0 +1,1849 @@
+/* ==========================================================
+   LOOK BEAUTIFUL PHOTOGRAPHY
+   Design System v3 — Editorial × Bento × Pinned Storytelling
+   + Adovasio Animation Pass
+   ========================================================== */
+
+/* ---- RESET ---- */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  /* clip not hidden — keeps sticky intact */
+}
+
+body {
+  font-family: var(--body);
+  color: var(--ink);
+  background: var(--paper);
+  /* overflow-x removed — was breaking position:sticky */
+  line-height: 1.7;
+  cursor: auto;
+}
+
+/* ==========================================
+   LOADING ANIMATION
+   Full dark ink overlay. Logo fills in, font morphs,
+   then the whole unit flies up to the nav bar position.
+   ========================================== */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--paper, #F4F2EE);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Centered container — GSAP will FLIP this to nav position */
+.curtain__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--obsidian);
+}
+
+.curtain__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The image logo (cropped to show only camera via clip-path initially) */
+.curtain__logo-img {
+  width: clamp(140px, 20vw, 220px);
+  height: auto;
+  clip-path: inset(0 0 52% 0);
+  /* roughly crops out the text below */
+  display: block;
+  opacity: 0;
+  filter: blur(8px);
+  transform: scale(0.95);
+  margin-bottom: -55px;
+  /* pulls the morph text up closer to the camera */
+  position: relative;
+  z-index: 5;
+}
+
+/* --- Brand Expand Animation: H → ighlights by Harshith --- */
+.curtain__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  white-space: nowrap;
+}
+
+/* Overflow-hidden mask for the H sliding up */
+.curtain__letter-mask {
+  overflow: hidden;
+  line-height: 1.1;
+  padding: 0 0.02em;
+}
+
+.curtain__letter--h {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1rem, 1.8vw, 1.8rem);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  transform: translateY(110%);
+  will-change: transform;
+}
+
+/* Overflow-hidden mask so expand text clips until revealed */
+.curtain__expand-mask {
+  overflow: hidden;
+  line-height: 1.1;
+  max-width: 0;
+  /* starts collapsed */
+  will-change: max-width;
+  transition: none;
+  /* GSAP controls this */
+}
+
+.curtain__expand-text {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1rem, 1.8vw, 1.8rem);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0;
+  /* fades in once expanded */
+  will-change: opacity;
+}
+
+/* --- Slot Machine Loader --- */
+.curtain__loader {
+  position: absolute;
+  bottom: 2.5rem;
+  right: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--body);
+  font-size: 1.25rem;
+  font-weight: 400;
+
+  /* CRITICAL FOR ADOVASIO SLOT MACHINES: */
+  overflow: hidden;
+  height: 1.4em;
+  /* Exactly 1 line of text tall */
+  line-height: 1.4em;
+  color: var(--obsidian);
+}
+
+.curtain__slot-machine {
+  display: flex;
+  height: 100%;
+}
+
+.curtain__col {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  /* We will animate translateY using GSAP */
+}
+
+.curtain__col span {
+  display: block;
+  height: 1.4em;
+  text-align: center;
+}
+
+.curtain__percent {
+  margin-left: 0.1rem;
+}
+
+/* ==========================================
+   CUSTOM CURSOR
+   ========================================== */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+.cursor__dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #1C1C1C;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease, background 0.3s ease;
+}
+
+.cursor__ring {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(28, 28, 28, 0.3);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.08s ease, width 0.35s ease, height 0.35s ease, border-color 0.35s ease;
+}
+
+/* Cursor expanded state on hoverable elements */
+body.cursor-hover .cursor__ring {
+  width: 56px;
+  height: 56px;
+  border-color: rgba(28, 28, 28, 0.5);
+}
+
+body.cursor-hover .cursor__dot {
+  transform: translate(-50%, -50%) scale(0);
+}
+
+/* Only show on non-touch devices */
+@media (hover: none) {
+
+  /* Custom cursor — disabled, using native OS pointer */
+  .cursor {
+    display: none !important;
+  }
+}
+
+/* ==========================================
+   MARQUEE TICKER STRIP
+   ========================================== */
+.marquee {
+  overflow: hidden;
+  background: var(--ink, #1C1C1C);
+  padding: 1rem 0;
+  white-space: nowrap;
+}
+
+.marquee__track {
+  display: inline-flex;
+  animation: marqueeScroll 28s linear infinite;
+  will-change: transform;
+}
+
+.marquee__track span {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: rgba(251, 249, 246, 0.55);
+  padding-right: 2rem;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-33.33%);
+  }
+}
+
+/* ==========================================
+   TEXT MASK REVEAL SYSTEM
+   Adovasio: lines slide up from hidden container
+   ========================================== */
+.reveal-line {
+  overflow: hidden;
+  display: block;
+}
+
+.reveal-line__inner {
+  display: block;
+  transform: translateY(105%);
+  opacity: 0;
+}
+
+/* ==========================================
+   NAV — Hide on scroll down, show on scroll up
+   ========================================== */
+.nav--hidden {
+  transform: translateY(-100%);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), background 0.5s ease, height 0.5s ease, box-shadow 0.5s ease;
+}
+
+.nav__logo-img {
+  height: clamp(35px, 6vh, 45px);
+  width: auto;
+  display: block;
+  /* On dark hero: invert dark ink logo to white */
+  filter: invert(1);
+  transition: filter 0.4s ease;
+}
+
+/* On scrolled (light) nav: restore ink colour */
+.nav--scrolled .nav__logo-img {
+  filter: invert(0);
+}
+
+
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+button {
+  font-family: var(--body);
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* ---- DESIGN TOKENS ---- */
+:root {
+  /* Canvas */
+  --paper: #F4F2EE;
+  /* warm ivory — Adovasio */
+  --paper-alt: #EDEAE4;
+  /* slightly deeper for sections */
+  --ink: #1C1C1C;
+  /* near-black */
+  --ink-muted: #6B6660;
+  /* warm grey for meta text */
+  --gold: #B89A6A;
+  /* desaturated, elegant gold */
+  --cream: #FBF9F6;
+
+  /* Typography */
+  --display: 'Cormorant Garamond', Georgia, serif;
+  --body: 'DM Sans', system-ui, sans-serif;
+
+  /* Spacing scale */
+  --s1: 0.5rem;
+  /* 8px */
+  --s2: 1rem;
+  /* 16px */
+  --s3: 1.5rem;
+  /* 24px */
+  --s4: 2rem;
+  /* 32px */
+  --s5: 3rem;
+  /* 48px */
+  --s6: 5rem;
+  /* 80px */
+  --s7: 8rem;
+  /* 128px */
+  --s8: 12rem;
+  /* 192px */
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+
+  /* Layout */
+  --max-w: 1440px;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+}
+
+/* ---- TYPOGRAPHY ---- */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: clamp(3.5rem, 9vw, 9rem);
+}
+
+h2 {
+  font-size: clamp(2.8rem, 6vw, 6rem);
+}
+
+h3 {
+  font-size: clamp(1.6rem, 2.5vw, 2.4rem);
+}
+
+em {
+  font-style: italic;
+}
+
+strong {
+  font-weight: 500;
+}
+
+.section-label {
+  font-family: var(--body);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: var(--s3);
+  display: block;
+}
+
+/* ---- UTILITY BUTTONS ---- */
+.btn-outline {
+  display: inline-block;
+  margin-top: var(--s4);
+  padding: 0.9rem 2rem;
+  border: 1px solid var(--ink);
+  font-family: var(--body);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition: all 0.35s var(--ease);
+}
+
+.btn-outline:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---- IMAGE PLACEHOLDER ---- */
+.bg-placeholder {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: linear-gradient(135deg, #D8D2C8 0%, #C8BFB0 100%);
+}
+
+/* ==========================================
+   NAVIGATION
+   ========================================== */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 0 var(--gutter);
+  height: 84px;
+  display: flex;
+  align-items: center;
+  transition: background 0.5s ease, height 0.5s ease, box-shadow 0.5s ease;
+}
+
+/* Transparent on hero, goes frosted when scrolled */
+.nav--scrolled {
+  background: rgba(244, 242, 238, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 1px 0 rgba(28, 28, 28, 0.07);
+  height: 68px;
+}
+
+.nav__inner {
+  max-width: var(--max-w);
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav__logo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  color: var(--cream);
+  transition: color 0.4s ease;
+}
+
+.nav--scrolled .nav__logo {
+  color: var(--ink);
+}
+
+.nav__logo-mark {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.nav__logo-full {
+  font-family: var(--body);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 2.4rem;
+}
+
+.nav__links a {
+  font-family: var(--body);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(251, 249, 246, 0.65);
+  transition: color 0.3s ease;
+}
+
+.nav--scrolled .nav__links a {
+  color: var(--ink-muted);
+}
+
+.nav__links a:hover {
+  color: var(--cream);
+}
+
+.nav--scrolled .nav__links a:hover {
+  color: var(--ink);
+}
+
+.nav__cta {
+  padding: 0.6rem 1.5rem;
+  border: 1px solid rgba(251, 249, 246, 0.35);
+  border-radius: 0;
+  color: var(--cream) !important;
+  transition: all 0.3s ease !important;
+}
+
+.nav--scrolled .nav__cta {
+  border-color: var(--ink);
+  color: var(--ink) !important;
+}
+
+.nav__cta:hover {
+  background: var(--cream);
+  border-color: var(--cream);
+  color: var(--ink) !important;
+}
+
+.nav--scrolled .nav__cta:hover {
+  background: var(--ink);
+  color: var(--cream) !important;
+}
+
+.nav__toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nav__toggle span {
+  display: block;
+  width: 24px;
+  height: 1.5px;
+  background: var(--cream);
+  transition: all 0.4s var(--ease);
+  transform-origin: center;
+}
+
+.nav--scrolled .nav__toggle span {
+  background: var(--ink);
+}
+
+/* ==========================================
+   HERO — Full bleed editorial opening
+   Adovasio: large serif weight, minimal copy
+   Creative: stats bar at bottom, animated scroll hint
+   ========================================== */
+.hero {
+  position: relative;
+  height: 100dvh;
+  min-height: 700px;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 var(--gutter) var(--s7);
+  overflow: hidden;
+}
+
+/* Full-bleed image behind everything */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero__bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Dark overlay so text pops */
+.hero__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(160deg,
+      rgba(10, 10, 10, 0.72) 0%,
+      rgba(10, 10, 10, 0.45) 50%,
+      rgba(10, 10, 10, 0.65) 100%);
+}
+
+.hero__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+}
+
+.hero__kicker {
+  font-family: var(--body);
+  font-size: 0.68rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(251, 249, 246, 0.55);
+  margin-bottom: var(--s4);
+  display: block;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.hero__title {
+  color: var(--cream);
+  margin-bottom: var(--s4);
+  overflow: hidden;
+}
+
+.hero__title-block {
+  display: block;
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+.hero__title-italic {
+  font-style: italic;
+  font-weight: 300;
+  padding-left: clamp(2rem, 6vw, 6rem);
+  /* Adovasio staggered indent */
+}
+
+.hero__body {
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  color: rgba(251, 249, 246, 0.6);
+  max-width: 480px;
+  line-height: 1.75;
+  margin-bottom: var(--s4);
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.hero__cta {
+  display: inline-block;
+  padding: 1rem 2.4rem;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: all 0.35s var(--ease);
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.hero__cta:hover {
+  background: var(--gold);
+  color: var(--cream);
+}
+
+/* Scroll hint — vertical line with pulsing animation */
+.hero__scroll-hint {
+  position: absolute;
+  bottom: var(--s5);
+  right: var(--gutter);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+  opacity: 0;
+}
+
+.hero__scroll-hint span {
+  font-family: var(--body);
+  font-size: 0.58rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(251, 249, 246, 0.45);
+  writing-mode: vertical-rl;
+}
+
+.hero__scroll-line {
+  width: 1px;
+  height: 60px;
+  background: rgba(251, 249, 246, 0.3);
+  transform-origin: top;
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+
+  40% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+    transform-origin: bottom;
+  }
+}
+
+/* Stats bar — mPokket-inspired bottom data strip */
+.hero__stats {
+  position: absolute;
+  bottom: var(--s6);
+  right: var(--s6);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  opacity: 0;
+}
+
+.hero__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero__stat strong {
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 400;
+  color: var(--cream);
+  line-height: 1;
+}
+
+.hero__stat span {
+  font-family: var(--body);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(251, 249, 246, 0.45);
+  margin-top: 4px;
+}
+
+.hero__stat-sep {
+  width: 1px;
+  height: 40px;
+  background: rgba(251, 249, 246, 0.2);
+}
+
+/* ==========================================
+   BENTO PORTFOLIO GRID
+   mPokket bento aesthetic + Adovasio editorial tone
+   ========================================== */
+.bento {
+  padding: var(--s7) var(--gutter);
+  background: var(--paper-alt);
+}
+
+.bento__header {
+  max-width: var(--max-w);
+  margin: 0 auto var(--s6);
+  display: flex;
+  flex-direction: column;
+}
+
+.bento__title {
+  color: var(--ink);
+}
+
+/* Editorial Masonry Columns */
+.bento__grid {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  column-count: 1;
+  column-gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .bento__grid {
+    column-count: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bento__grid {
+    column-count: 3;
+  }
+}
+
+/* Card base */
+.bento__card {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--obsidian);
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
+}
+
+/* Hover overlay with title */
+.bento__card-info {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--s4) var(--s3);
+  background: linear-gradient(to top, rgba(10, 10, 10, 0.85) 0%, rgba(10, 10, 10, 0.4) 50%, transparent 100%);
+  color: var(--cream);
+  transform: translateY(100%);
+  transition: transform 0.55s var(--ease);
+  z-index: 10;
+}
+
+.bento__card:hover .bento__card-info {
+  transform: translateY(0);
+}
+
+.bento__card-info h3 {
+  font-family: var(--display);
+  font-size: clamp(1.2rem, 2vw, 1.8rem);
+  font-weight: 400;
+  margin-bottom: 0.25rem;
+  color: var(--cream);
+}
+
+.bento__card-info p {
+  font-family: var(--body);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(251, 249, 246, 0.6);
+}
+
+/* Image flows naturally at 100% of its native aspect ratio */
+.bento__card-img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease);
+}
+
+.bento__card:hover .bento__card-img {
+  transform: scale(1.03);
+}
+
+/* Clip-path reveal animation (set by GSAP) */
+.bento__card {
+  clip-path: inset(100% 0 0 0);
+}
+
+.bento__card.revealed {
+  clip-path: inset(0% 0 0 0);
+}
+
+/* Clean up old card modifiers */
+.bento__card--featured,
+.bento__card--tall,
+.bento__card--short,
+.bento__card--wide,
+.bento__card--square {
+  /* Let masonry natural flow handle sizing */
+  display: inline-block;
+  width: 100%;
+}
+
+/* ==========================================
+   PINNED ABOUT / STORY SECTION
+   mPokket: sticky image panel
+   Adovasio: editorial serif, generous whitespace
+   ========================================== */
+.story {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 300vh;
+  /* overflow must be visible so position:sticky works */
+  overflow: visible;
+}
+
+/* The image panel stays sticky on the left */
+.story__sticky-panel {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.story__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.story__img.active {
+  opacity: 1;
+}
+
+/* Scrolling narrative panels on the right */
+.story__panels {
+  display: flex;
+  flex-direction: column;
+}
+
+.story__panel {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--s8) var(--gutter);
+  padding-left: clamp(2rem, 6vw, 6rem);
+}
+
+.story__panel-title {
+  color: var(--ink);
+  margin-bottom: var(--s3);
+}
+
+.story__panel-text {
+  font-size: clamp(1rem, 1.3vw, 1.1rem);
+  color: var(--ink-muted);
+  line-height: 1.8;
+  max-width: 420px;
+}
+
+/* ==========================================
+   SERVICES
+   Adovasio: numbered list, top-rule, whitespace
+   ========================================== */
+.services {
+  padding: var(--s7) var(--gutter);
+  background: var(--paper);
+}
+
+.services__inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+}
+
+.services__header {
+  margin-bottom: var(--s6);
+}
+
+.services__title {
+  color: var(--ink);
+}
+
+.services__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s6);
+}
+
+.services__card {
+  padding-top: var(--s4);
+  border-top: 1px solid rgba(28, 28, 28, 0.12);
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+.services__card-number {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--gold);
+  display: block;
+  margin-bottom: var(--s3);
+}
+
+.services__card-title {
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 2.2vw, 2rem);
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: var(--s2);
+}
+
+.services__card-text {
+  font-size: 1rem;
+  color: var(--ink-muted);
+  line-height: 1.75;
+}
+
+/* ==========================================
+   TESTIMONIALS
+   Large italic serif quote — pure Adovasio
+   ========================================== */
+.testimonials {
+  padding: var(--s7) var(--gutter);
+  background: var(--paper-alt);
+  text-align: center;
+}
+
+.testimonials__inner {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.testimonials__slider {
+  position: relative;
+  min-height: 260px;
+  margin: var(--s4) 0;
+}
+
+.testimonials__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.testimonials__slide.active {
+  opacity: 1;
+  pointer-events: auto;
+  position: relative;
+}
+
+.testimonials__quote p {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  font-weight: 300;
+  color: var(--ink);
+  line-height: 1.45;
+  margin-bottom: var(--s3);
+}
+
+.testimonials__author-name {
+  font-family: var(--body);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.testimonials__nav {
+  display: flex;
+  justify-content: center;
+  gap: var(--s5);
+  margin-top: var(--s4);
+}
+
+.testimonials__nav-btn {
+  font-family: var(--body);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding: 0.5rem 0;
+  border-bottom: 1px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.testimonials__nav-btn:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* ==========================================
+   CONTACT
+   Clean two-column with minimal form inputs
+   ========================================== */
+.contact {
+  padding: var(--s7) var(--gutter);
+  background: var(--ink);
+}
+
+.contact__inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: clamp(3rem, 8vw, 8rem);
+  align-items: start;
+}
+
+.contact__left .section-label {
+  color: rgba(251, 249, 246, 0.45);
+}
+
+.contact__title {
+  color: var(--cream);
+  margin-bottom: var(--s5);
+}
+
+.contact__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.contact__detail small {
+  display: block;
+  font-family: var(--body);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(251, 249, 246, 0.35);
+  margin-bottom: 4px;
+}
+
+.contact__detail p,
+.contact__detail a {
+  font-size: 1rem;
+  color: rgba(251, 249, 246, 0.75);
+  transition: color 0.3s ease;
+}
+
+.contact__detail a:hover {
+  color: var(--cream);
+}
+
+.contact__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.contact__form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+}
+
+.contact__form-field input,
+.contact__form-field select,
+.contact__form-field textarea {
+  width: 100%;
+  padding: 1rem 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(251, 249, 246, 0.2);
+  color: var(--cream);
+  font-family: var(--body);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.3s ease;
+  border-radius: 0;
+}
+
+.contact__form-field input:focus,
+.contact__form-field select:focus,
+.contact__form-field textarea:focus {
+  border-bottom-color: var(--cream);
+}
+
+.contact__form-field input::placeholder,
+.contact__form-field textarea::placeholder {
+  color: rgba(251, 249, 246, 0.3);
+}
+
+.contact__form-field select option {
+  background: var(--ink);
+}
+
+.contact__submit {
+  align-self: flex-start;
+  padding: 1rem 2.4rem;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: all 0.35s var(--ease);
+}
+
+.contact__submit:hover {
+  background: var(--gold);
+  color: var(--cream);
+}
+
+/* ==========================================
+   CANVAS SCROLL FILM ANIMATION
+   Apple-style: image frames on canvas driven by scroll.
+   NO video element — instant frame switching via canvas.
+   ========================================== */
+
+/* The outer section is just position:relative */
+.film {
+  position: relative;
+  background: #000;
+}
+
+/* Sticky container pins the canvas */
+.film__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Canvas fills the sticky container */
+.film__canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  /* mask creates a soft radial fade like the best-practices doc recommends */
+  mask-image: radial-gradient(ellipse 85% 90% at 50% 50%, black 50%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 90% at 50% 50%, black 50%, transparent 100%);
+}
+
+/* Runway creates the scroll distance (400vh = 3 full screens of scroll) */
+.film__runway {
+  height: 400vh;
+}
+
+/* Cinematic vignette */
+.film__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, transparent 20%, transparent 75%, rgba(0, 0, 0, 0.6) 100%);
+  pointer-events: none;
+}
+
+/* Phase text overlays */
+.film__phase {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(5rem, 12vh, 9rem);
+  max-width: 560px;
+  color: var(--cream);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  pointer-events: none;
+}
+
+.film__phase.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.film__phase .section-label {
+  color: rgba(251, 249, 246, 0.5);
+  margin-bottom: var(--s3);
+}
+
+.film__phase h2 {
+  font-size: clamp(2.6rem, 5vw, 5rem);
+  font-weight: 300;
+  line-height: 1.08;
+  margin: 0;
+}
+
+.film__phase--cta {
+  bottom: clamp(5rem, 12vh, 9rem);
+}
+
+.film__phase--cta p {
+  font-family: var(--body);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(251, 249, 246, 0.5);
+  margin-bottom: var(--s4);
+}
+
+/* Thin gold progress bar at bottom edge */
+.film__bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.film__bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--gold);
+  transition: width 0.05s linear;
+}
+
+/* Loading overlay while frames preload */
+.film__loader {
+  position: absolute;
+  inset: 0;
+  background: #0a0a0a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  transition: opacity 0.6s ease;
+}
+
+.film__loader.done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.film__loader-track {
+  width: 180px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.film__loader-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--gold);
+  transition: width 0.1s linear;
+}
+
+.film__loader-text {
+  font-family: var(--body);
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  margin: 0;
+}
+
+/* Mobile: reduce runway height */
+@media (max-width: 768px) {
+  .film__runway {
+    height: 250vh;
+  }
+}
+
+/* ==========================================
+   SCROLL-SCRUB VIDEO REEL (kept for reference)
+
+.reel {
+  position: relative;
+}
+
+/* The scroll space creates the scrollable height */
+.reel__scroll-space {
+  height: 500vh;
+}
+
+/* Sticky cinema stage */
+.reel__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Portrait video: fills height, centred, cropped at sides if needed */
+.reel__video {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: cover;
+  display: block;
+  /* No transitions — scrubbing must feel instant & continuous */
+  transition: none;
+}
+
+/* Cinematic vignette */
+.reel__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, transparent 25%, transparent 70%, rgba(0, 0, 0, 0.55) 100%),
+    radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.35) 100%);
+  pointer-events: none;
+}
+
+/* Section label — top left */
+.reel__label {
+  position: absolute;
+  top: var(--s5);
+  left: var(--gutter);
+  color: rgba(251, 249, 246, 0.5);
+  margin: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.reel__label.visible {
+  opacity: 1;
+}
+
+/* Captions — centred overlays */
+.reel__caption {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(5rem, 12vh, 9rem);
+  max-width: 600px;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  pointer-events: none;
+  color: var(--cream);
+}
+
+.reel__caption.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.reel__caption h2 {
+  font-size: clamp(2.8rem, 5vw, 5rem);
+  font-weight: 300;
+  line-height: 1.05;
+  margin-bottom: var(--s3);
+}
+
+.reel__caption p {
+  font-family: var(--body);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(251, 249, 246, 0.55);
+  margin-bottom: var(--s4);
+}
+
+.reel__cta {
+  display: inline-block;
+  padding: 0.8rem 2rem;
+  border: 1px solid rgba(251, 249, 246, 0.4);
+  font-family: var(--body);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cream);
+  transition: all 0.3s ease;
+}
+
+.reel__cta:hover {
+  background: var(--cream);
+  border-color: var(--cream);
+  color: var(--ink);
+}
+
+/* Scroll progress bar */
+.reel__progress-track {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(251, 249, 246, 0.12);
+}
+
+.reel__progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--gold);
+  transition: width 0.08s linear;
+}
+
+/* Mobile: no tall scroll space — just autoplay */
+@media (max-width: 768px) {
+  .reel__scroll-space {
+    height: 100vh;
+  }
+
+  .reel__stage {
+    position: relative;
+  }
+}
+
+/* ==========================================
+   FOOTER
+   ========================================== */
+
+.footer {
+  padding: var(--s5) var(--gutter);
+  background: #111;
+  border-top: 1px solid rgba(251, 249, 246, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s3);
+  text-align: center;
+  clear: both;
+  /* Ensure footer stays below all contact content */
+  width: 100%;
+}
+
+.footer__logo {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+  color: rgba(251, 249, 246, 0.55);
+}
+
+.footer__links {
+  display: flex;
+  gap: var(--s4);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.footer__links a {
+  font-family: var(--body);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(251, 249, 246, 0.3);
+  transition: color 0.3s ease;
+}
+
+.footer__links a:hover {
+  color: rgba(251, 249, 246, 0.7);
+}
+
+.footer__copy {
+  font-size: 0.62rem;
+  color: rgba(251, 249, 246, 0.18);
+  letter-spacing: 0.06em;
+}
+
+/* ==========================================
+   SCROLL REVEAL INITIAL STATES
+   ========================================== */
+.animate-fade {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* ==========================================
+   RESPONSIVE — TABLET (≤1024px)
+   ========================================== */
+@media (max-width: 1024px) {
+
+  /* Story: stack image above panels */
+  .story {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .story__sticky-panel {
+    position: relative;
+    height: 60vw;
+    min-height: 300px;
+    max-height: 520px;
+  }
+
+  .story__panel {
+    min-height: auto;
+    padding: var(--s6) var(--gutter);
+  }
+
+  .services__grid {
+    grid-template-columns: 1fr;
+    gap: var(--s4);
+  }
+
+  .contact__inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE — MOBILE (≤768px)
+   ========================================== */
+@media (max-width: 768px) {
+
+  /* ─ Nav ─────────────────────────── */
+  .nav {
+    height: 60px;
+    padding: 0 1.25rem;
+  }
+
+  .nav--scrolled {
+    height: 56px;
+  }
+
+  .nav__links {
+    position: fixed;
+    inset: 0 0 0 18%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--s5);
+    padding: 0 2rem;
+    background: rgba(10, 10, 10, 0.97);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    transform: translateX(100%);
+    transition: transform 0.5s var(--ease);
+    z-index: 999;
+  }
+
+  .nav__links.open {
+    transform: translateX(0);
+  }
+
+  .nav__links a {
+    font-size: 1rem;
+    letter-spacing: 0.14em;
+    color: rgba(251, 249, 246, 0.8);
+  }
+
+  .nav__toggle {
+    display: flex;
+    z-index: 1001;
+    padding: 10px;
+    margin-right: -10px;
+  }
+
+  /* Hamburger → X */
+  .nav__toggle.open span:nth-child(1) {
+    transform: translateY(6.5px) rotate(45deg);
+  }
+
+  .nav__toggle.open span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  .nav__toggle.open span:nth-child(3) {
+    transform: translateY(-6.5px) rotate(-45deg);
+  }
+
+  /* ─ Film canvas (portrait phones) ── */
+  .film__runway {
+    height: 250vh;
+  }
+
+  .film__phase {
+    left: 1.25rem;
+    right: 1.25rem;
+    max-width: none;
+    bottom: 5rem;
+  }
+
+  .film__phase h2 {
+    font-size: clamp(2rem, 8vw, 3rem);
+  }
+
+  /* ─ Hero ─────────────────────────── */
+  .hero {
+    padding: 0 1.25rem var(--s5);
+    align-items: flex-end;
+    min-height: 100svh;
+  }
+
+  .hero__title-italic {
+    padding-left: 1.5rem;
+  }
+
+  .hero__body {
+    max-width: 100%;
+  }
+
+  .hero__cta {
+    width: 100%;
+    text-align: center;
+    padding: 1rem;
+  }
+
+  .hero__scroll-hint {
+    display: none;
+  }
+
+  .hero__stats {
+    bottom: var(--s4);
+    right: var(--gutter);
+    gap: var(--s2);
+  }
+
+  /* ─ Bento ─────────────────────────── */
+  .bento {
+    padding: var(--s5) 1.25rem;
+  }
+
+  /* Touch: card info always visible */
+  @media (hover: none) {
+    .bento__card-info {
+      transform: translateY(0);
+    }
+  }
+
+  /* ─ Story (mobile) ────────────────── */
+  .story {
+    display: block;
+  }
+
+  .story__sticky-panel {
+    position: relative;
+    height: 70vw;
+    min-height: 260px;
+    max-height: 400px;
+  }
+
+  .story__panel {
+    padding: var(--s5) 1.25rem;
+    min-height: auto;
+  }
+
+  .story__panel-text {
+    max-width: 100%;
+  }
+
+  /* ─ Services ──────────────────────── */
+  .services {
+    padding: var(--s5) 1.25rem;
+  }
+
+  .services__grid {
+    grid-template-columns: 1fr;
+    gap: var(--s4);
+  }
+
+  /* ─ Testimonials ──────────────────── */
+  .testimonials {
+    padding: var(--s5) 1.25rem;
+  }
+
+  .testimonials__slide {
+    position: relative;
+    inset: auto;
+  }
+
+  .testimonials__slide.active {
+    position: relative;
+  }
+
+  /* ─ Contact ───────────────────────── */
+  .contact {
+    padding: var(--s5) 1.25rem;
+  }
+
+  .contact__inner {
+    grid-template-columns: 1fr;
+    gap: var(--s5);
+  }
+
+  .contact__form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .contact__submit {
+    width: 100%;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  /* ─ Footer ────────────────────────── */
+  .footer {
+    padding: var(--s5) 1.25rem;
+  }
+
+  .footer__links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s2);
+  }
+
+  /* ─ Global 44px touch targets ──────── */
+  .btn-outline,
+  .contact__submit,
+  .nav__cta,
+  .reel__cta,
+  .testimonials__nav-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE — SMALL PHONES (≤480px)
+   ========================================== */
+@media (max-width: 480px) {
+  h1 {
+    font-size: clamp(2.6rem, 11vw, 3.5rem);
+  }
+
+  h2 {
+    font-size: clamp(2rem, 9vw, 2.8rem);
+  }
+
+  h3 {
+    font-size: clamp(1.3rem, 5vw, 1.8rem);
+  }
+
+  .film__runway {
+    height: 200vh;
+  }
+
+  .story__sticky-panel {
+    height: 55vw;
+    min-height: 220px;
+  }
+
+  .hero__stats {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--s1);
+  }
+
+  .hero__stat-sep {
+    display: none;
+  }
+}
+
+/* ==========================================
+   LARGE DESKTOP (≥1440px)
+   ========================================== */
+@media (min-width: 1440px) {
+  html {
+    font-size: 17px;
+  }
+
+  .bento__card--square {
+    display: block;
+  }
+}

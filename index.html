@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Highlights by Harshith — Wedding &amp; Portrait Photographer | Hyderabad</title>
+  <meta name="description"
+    content="Sana Harshith — Cinematic wedding &amp; portrait photographer specializing in Weddings, Portraits, Documentary &amp; Corporate. Based in Hyderabad, travels Pan India.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap"
+    rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- GSAP -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/favicon.png">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- ====== LOADING ANIMATION — H expands to full brand name ====== -->
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <div class="curtain__inner">
+      <!-- Brand name expand animation -->
+      <div class="curtain__brand">
+        <!-- The H that stays, slides up from below -->
+        <div class="curtain__letter-mask">
+          <span class="curtain__letter curtain__letter--h">H</span>
+        </div>
+        <!-- "ighlights by Harshith" slides in from right, hidden behind overflow -->
+        <div class="curtain__expand-mask">
+          <span class="curtain__expand-text">ighlights by Harshith</span>
+        </div>
+      </div>
+
+      <!-- Progressive slot-machine loader -->
+      <div class="curtain__loader">
+        <div class="curtain__slot-machine">
+          <div class="curtain__col curtain__col--tens">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+          </div>
+          <div class="curtain__col curtain__col--ones">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span>
+          </div>
+        </div>
+        <div class="curtain__percent">%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== CUSTOM CURSOR ====== -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <div class="cursor__dot"></div>
+    <div class="cursor__ring"></div>
+  </div>
+
+  <!-- ====== NAV ====== -->
+  <nav class="nav" id="nav">
+    <div class="nav__inner">
+      <a href="#hero" class="nav__logo">
+        <img src="images/logo.png" alt="Highlights by Harshith" class="nav__logo-img nav__logo-short">
+      </a>
+      <ul class="nav__links" id="navLinks">
+        <li><a href="#about">Story</a></li>
+        <li><a href="#portfolio">Archive</a></li>
+        <li><a href="#services">Work</a></li>
+        <li><a href="#testimonials">Voices</a></li>
+        <li><a href="#contact" class="nav__cta">Begin Your Story</a></li>
+      </ul>
+      <button class="nav__toggle" id="navToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ====== CANVAS SCROLL FILM REEL ====== -->
+  <section class="film" id="film">
+    <div class="film__sticky">
+      <canvas class="film__canvas" id="filmCanvas"></canvas>
+      <div class="film__vignette"></div>
+
+      <div class="film__phase" id="filmPhase1">
+        <p class="section-label">( The Film )</p>
+        <h2>Every wedding<br><em>is a film</em></h2>
+      </div>
+
+      <div class="film__phase" id="filmPhase2">
+        <p class="section-label">( Cinematic )</p>
+        <h2>Frames that<br><em>outlast time</em></h2>
+      </div>
+
+      <div class="film__phase film__phase--cta" id="filmPhase3">
+        <p>Hyderabad &nbsp;&middot;&nbsp; Pan India &nbsp;&middot;&nbsp; International</p>
+        <a href="#contact" class="reel__cta">Begin Your Story &rarr;</a>
+      </div>
+
+      <div class="film__bar">
+        <div class="film__bar-fill" id="filmBar"></div>
+      </div>
+
+      <div class="film__loader" id="filmLoader">
+        <div class="film__loader-track">
+          <div class="film__loader-fill" id="filmLoaderFill"></div>
+        </div>
+        <p class="film__loader-text" id="filmLoaderText">Loading&hellip;</p>
+      </div>
+    </div>
+    <div class="film__runway"></div>
+  </section>
+
+  <!-- ====== HERO ====== -->
+  <section class="hero" id="hero">
+    <div class="hero__bg">
+      <img class="hero__bg-img" src="images/hero.jpg" alt="Cinematic wedding photography by Highlights by Harshith"
+        loading="eager">
+    </div>
+    <div class="hero__overlay"></div>
+    <div class="hero__inner">
+      <p class="hero__kicker">Hyderabad &nbsp;&middot;&nbsp; Pan India</p>
+      <h1 class="hero__title">
+        <span class="hero__title-block">Moments</span>
+        <span class="hero__title-block hero__title-italic">made eternal</span>
+      </h1>
+      <p class="hero__body">
+        Every frame tells a story. Every story deserves to last a lifetime.
+      </p>
+      <a href="#contact" class="hero__cta">Begin Your Story</a>
+    </div>
+    <div class="hero__scroll-hint">
+      <span>Scroll</span>
+      <div class="hero__scroll-line"></div>
+    </div>
+    <div class="hero__stats">
+      <div class="hero__stat"><strong>150+</strong><span>Weddings</span></div>
+      <div class="hero__stat-sep"></div>
+      <div class="hero__stat"><strong>10+</strong><span>Cities</span></div>
+      <div class="hero__stat-sep"></div>
+      <div class="hero__stat"><strong>468+</strong><span>Followers</span></div>
+    </div>
+  </section>
+
+  <!-- ====== MARQUEE STRIP ====== -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>Wedding &nbsp;&bull;&nbsp; Portraits &nbsp;&bull;&nbsp; Documentary &nbsp;&bull;&nbsp; Hyderabad
+        &nbsp;&bull;&nbsp; Corporate &nbsp;&bull;&nbsp; Pan India &nbsp;&bull;&nbsp;</span>
+      <span>Wedding &nbsp;&bull;&nbsp; Portraits &nbsp;&bull;&nbsp; Documentary &nbsp;&bull;&nbsp; Hyderabad
+        &nbsp;&bull;&nbsp; Corporate &nbsp;&bull;&nbsp; Pan India &nbsp;&bull;&nbsp;</span>
+      <span>Wedding &nbsp;&bull;&nbsp; Portraits &nbsp;&bull;&nbsp; Documentary &nbsp;&bull;&nbsp; Hyderabad
+        &nbsp;&bull;&nbsp; Corporate &nbsp;&bull;&nbsp; Pan India &nbsp;&bull;&nbsp;</span>
+    </div>
+  </div>
+
+  <!-- ====== BENTO PORTFOLIO GRID ====== -->
+  <section class="bento" id="portfolio">
+    <div class="bento__header">
+      <p class="section-label">The Archive</p>
+      <h2 class="bento__title">Stories <em>we've told</em></h2>
+    </div>
+    <div class="bento__grid">
+
+      <article class="bento__card bento__card--featured">
+        <img class="bento__card-img" src="images/bento-1.jpg" alt="The Garland Moment">
+        <div class="bento__card-info">
+          <h3>The Garland Moment</h3>
+          <p>Hyderabad, 2024</p>
+        </div>
+      </article>
+
+      <article class="bento__card bento__card--tall">
+        <img class="bento__card-img" src="images/bento-2.jpg" alt="Mehendi &amp; Memories">
+        <div class="bento__card-info">
+          <h3>Mehendi &amp; Memories</h3>
+          <p>Odisha, 2024</p>
+        </div>
+      </article>
+
+      <article class="bento__card bento__card--short">
+        <img class="bento__card-img" src="images/bento-3.jpg" alt="Shadows at the Taj">
+        <div class="bento__card-info">
+          <h3>Shadows at the Taj</h3>
+          <p>Agra, 2023</p>
+        </div>
+      </article>
+
+      <article class="bento__card bento__card--wide">
+        <img class="bento__card-img" src="images/bento-4.jpg" alt="A Tender Moment">
+        <div class="bento__card-info">
+          <h3>A Tender Moment</h3>
+          <p>Hyderabad, 2024</p>
+        </div>
+      </article>
+
+      <article class="bento__card bento__card--square">
+        <img class="bento__card-img" src="images/bento-5.jpg" alt="The Bride in Silence">
+        <div class="bento__card-info">
+          <h3>The Bride in Silence</h3>
+          <p>Hyderabad, 2023</p>
+        </div>
+      </article>
+
+      <article class="bento__card bento__card--square">
+        <img class="bento__card-img" src="images/bento-6.jpg" alt="Colours of Celebration">
+        <div class="bento__card-info">
+          <h3>Colours of Celebration</h3>
+          <p>Hyderabad, 2023</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ====== PINNED ABOUT — STORYTELLING ====== -->
+  <section class="story" id="about">
+    <!-- The sticky image panel -->
+    <div class="story__sticky-panel">
+      <img class="story__img story__img--1 active" src="images/story-1.jpg"
+        alt="Mirror reflection — light is my first language">
+      <img class="story__img story__img--2" src="images/story-2.jpg" alt="Overjoyed couple — the unguarded moment">
+      <img class="story__img story__img--3" src="images/story-3.jpg" alt="Beach couple — photographs that outlive us">
+    </div>
+
+    <!-- The scrolling narrative panels -->
+    <div class="story__panels">
+
+      <div class="story__panel" data-panel="1">
+        <p class="section-label">( About )</p>
+        <h2 class="story__panel-title">Light is my<br><em>first language</em></h2>
+        <p class="story__panel-text">I am <strong>Harshith</strong> &mdash; a photographer who believes the truest thing
+          in any frame is the emotion that lives between two people. I don't chase the perfectly staged
+          moment.</p>
+      </div>
+
+      <div class="story__panel" data-panel="2">
+        <p class="section-label">( Approach )</p>
+        <h2 class="story__panel-title">I wait for the<br><em>unguarded moment</em></h2>
+        <p class="story__panel-text">I wait for the breath between words, the glance before the vows are spoken, the
+          silence that says everything. Based in Hyderabad, I travel across India and the world &mdash; with nothing but
+          a camera and quiet
+          discipline.</p>
+      </div>
+
+      <div class="story__panel" data-panel="3">
+        <p class="section-label">( Legacy )</p>
+        <h2 class="story__panel-title">Photographs that<br><em>outlive us both</em></h2>
+        <p class="story__panel-text">Every image is a responsibility. Not just a highlight but a
+          record of a real moment in a real life &mdash; made to be felt again and again across generations.</p>
+        <a href="#contact" class="btn-outline">Start a conversation</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ====== SERVICES ====== -->
+  <section class="services" id="services">
+    <div class="services__inner">
+      <div class="services__header">
+        <p class="section-label">( The Work )</p>
+        <h2 class="services__title">What we <em>offer</em></h2>
+      </div>
+      <div class="services__grid">
+        <div class="services__card">
+          <span class="services__card-number">I.</span>
+          <h3 class="services__card-title">Wedding Photography</h3>
+          <p class="services__card-text">Not posed, not performative. Every frame is earned &mdash; a true record of
+            your day as it unfolded, in light that will last a lifetime.</p>
+        </div>
+        <div class="services__card">
+          <span class="services__card-number">II.</span>
+          <h3 class="services__card-title">Portraits &amp; Documentary</h3>
+          <p class="services__card-text">Cinematic portrait sessions and documentary storytelling that breathe life into
+            real moments. Deeply felt &mdash; not a performance, but a truth.</p>
+        </div>
+        <div class="services__card">
+          <span class="services__card-number">III.</span>
+          <h3 class="services__card-title">Corporate &amp; Destination</h3>
+          <p class="services__card-text">From Hyderabad boardrooms to the beaches of Goa and streets of Dubai. Wherever
+            your story takes you &mdash; with nothing but care and craft.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== TESTIMONIALS ====== -->
+  <section class="testimonials" id="testimonials">
+    <div class="testimonials__inner">
+      <p class="section-label">( Voices )</p>
+      <div class="testimonials__slider">
+        <div class="testimonials__slide active">
+          <blockquote class="testimonials__quote">
+            <p>&ldquo;When I saw the first photograph from our wedding, I was speechless. Harshith had captured
+              something in
+              our day that I didn&rsquo;t even know was possible.&rdquo;</p>
+          </blockquote>
+          <span class="testimonials__author-name">Priya &amp; Rohit &mdash; A Golden Evening in Hyderabad</span>
+        </div>
+        <div class="testimonials__slide">
+          <blockquote class="testimonials__quote">
+            <p>&ldquo;He didn&rsquo;t just photograph our wedding. He lived every moment with us. The result is art
+              that we will treasure forever.&rdquo;</p>
+          </blockquote>
+          <span class="testimonials__author-name">Meena &amp; Arjun &mdash; Sacred Vows in Crimson</span>
+        </div>
+        <div class="testimonials__slide">
+          <blockquote class="testimonials__quote">
+            <p>&ldquo;There is a photograph of me and my mother just before I walked in. I don&rsquo;t know how he
+              knew to be there. I will carry it with me always.&rdquo;</p>
+          </blockquote>
+          <span class="testimonials__author-name">Ananya &mdash; Where the Sea Meets Us, Goa</span>
+        </div>
+      </div>
+      <div class="testimonials__nav">
+        <button class="testimonials__nav-btn" id="testimonialPrev">Prev</button>
+        <button class="testimonials__nav-btn" id="testimonialNext">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== CONTACT ====== -->
+  <section class="contact" id="contact">
+    <div class="contact__inner">
+      <div class="contact__left">
+        <p class="section-label">( Let&rsquo;s Talk )</p>
+        <h2 class="contact__title">Tell your<br><em>story</em></h2>
+        <div class="contact__methods" data-speed="1.05">
+          <div class="contact__method">
+            <p class="contact__label">Location</p>
+            <a href="#" class="contact__link hover-line">Hyderabad, Telangana</a>
+          </div>
+          <div class="contact__method">
+            <p class="contact__label">WhatsApp</p>
+            <a href="https://wa.me/917838888169" class="contact__link hover-line" target="_blank">
+              <i data-lucide="message-circle" class="social-icon"></i>
+              +91 7838888169
+            </a>
+          </div>
+          <div class="contact__method">
+            <p class="contact__label">Instagram</p>
+            <a href="https://instagram.com/highlightsbyharshith" class="contact__link hover-line" target="_blank">
+              <i data-lucide="instagram" class="social-icon"></i>
+              @highlightsbyharshith
+            </a>
+          </div>
+        </div>
+      </div>
+      <form class="contact__form" id="contactForm">
+        <div class="contact__form-row">
+          <div class="contact__form-field">
+            <input type="text" name="name" id="name" required placeholder="Your name">
+          </div>
+          <div class="contact__form-field">
+            <input type="email" name="email" id="email" required placeholder="Email address">
+          </div>
+        </div>
+        <div class="contact__form-row">
+          <div class="contact__form-field">
+            <select name="eventType" id="eventType">
+              <option value="">Event type</option>
+              <option value="wedding">Wedding</option>
+              <option value="prewedding">Pre-Wedding</option>
+              <option value="portrait">Portrait</option>
+              <option value="corporate">Corporate</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="contact__form-field">
+            <input type="date" name="date" id="date">
+          </div>
+        </div>
+        <div class="contact__form-field">
+          <textarea name="message" id="message" rows="4" placeholder="Tell us about your day&hellip;"></textarea>
+        </div>
+        <button type="submit" class="contact__submit">Send Enquiry &rarr;</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <p class="footer__logo">Highlights by Harshith</p>
+      <nav class="footer__links">
+        <a href="#about">Story</a>
+        <a href="#portfolio">Archive</a>
+        <a href="#services">Work</a>
+        <a href="#contact">Contact</a>
+        <a href="https://www.instagram.com/highlightsbyharshith" target="_blank" rel="noopener">Instagram</a>
+      </nav>
+      <p class="footer__copy">&copy; 2026 Highlights by Harshith &mdash; Hyderabad, India.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
