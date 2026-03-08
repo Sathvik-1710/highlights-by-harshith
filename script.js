@@ -306,17 +306,29 @@ function initNav() {
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // Mobile toggle
-  toggle?.addEventListener('click', () => {
-    toggle.classList.toggle('active');
-    links.classList.toggle('open');
-  });
-  links?.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      toggle.classList.remove('active');
-      links.classList.remove('open');
+  // Mobile hamburger toggle — matches CSS .open class for X animation
+  if (toggle && links) {
+    toggle.addEventListener('click', () => {
+      const isOpen = links.classList.toggle('open');
+      toggle.classList.toggle('open', isOpen);
+      document.body.style.overflow = isOpen ? 'hidden' : '';
     });
-  });
+    links.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        toggle.classList.remove('open');
+        links.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    });
+    document.addEventListener('click', (e) => {
+      if (links.classList.contains('open') && !links.contains(e.target) && !toggle.contains(e.target)) {
+        toggle.classList.remove('open');
+        links.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    });
+  }
+
 
   // Smooth anchor scrolling
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
